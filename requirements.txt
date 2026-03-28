@@ -1,0 +1,4 @@
+# Used by Streamlit Community Cloud and Docker; same as requirements-demo.txt
+streamlit>=1.33.0
+pandas>=2.0.0
+certifi>=2024.0.0

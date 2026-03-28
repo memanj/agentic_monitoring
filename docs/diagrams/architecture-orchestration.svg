@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1180" viewBox="0 0 920 1180">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#64748b"/>
+    </marker>
+    <marker id="arrD" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="36" text-anchor="middle" font-size="20" font-weight="bold" font-family="system-ui,sans-serif" fill="#1a1a1a">Liquor store agentic monitor  orchestration</text>
+
+  <rect x="40" y="60" width="820" height="120" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" rx="8"/>
+  <text x="460" y="82" text-anchor="middle" font-size="13" font-weight="bold" font-family="system-ui,sans-serif" fill="#0f172a">Three input modes</text>
+
+  <rect x="60" y="92" width="240" height="76" fill="#f8fafc" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="180" y="112" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Video / CV</text>
+  <text x="180" y="130" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">mock_cv per segment</text>
+  <text x="180" y="148" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">presence, steps, away&</text>
+
+  <rect x="340" y="92" width="240" height="76" fill="#f8fafc" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="460" y="112" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Audio / ASR</text>
+  <text x="460" y="130" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">mock_asr per segment</text>
+  <text x="460" y="148" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">transcript, greeting&</text>
+
+  <rect x="620" y="92" width="220" height="76" fill="#f8fafc" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="730" y="112" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">POS timeline</text>
+  <text x="730" y="130" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">pos_events.csv</text>
+  <text x="730" y="148" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">LINE_SCAN, VOID, drawer&</text>
+
+  <line x1="180" y1="180" x2="460" y2="210" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="180" x2="460" y2="210" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="730" y1="180" x2="460" y2="210" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="220" y="210" width="480" height="56" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" rx="8"/>
+  <text x="460" y="232" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Load: load_segments_json · load_pos_csv</text>
+  <text x="460" y="252" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">AVSegment[] · POSEvent[]</text>
+
+  <line x1="460" y1="266" x2="460" y2="292" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="230" y="292" width="460" height="48" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" rx="8"/>
+  <text x="460" y="322" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">LiquorStoreAgentWorkflow.run()</text>
+
+  <line x1="460" y1="340" x2="460" y2="368" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="40" y="368" width="840" height="200" fill="#fffbeb" stroke="#ca8a04" stroke-width="1.5" rx="8"/>
+  <text x="460" y="392" text-anchor="middle" font-size="13" font-weight="bold" font-family="system-ui,sans-serif" fill="#0f172a">Agents (hypothesis producers)</text>
+
+  <rect x="60" y="404" width="150" height="52" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="135" y="428" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#0f172a">POSAnomalyAgent</text>
+  <text x="135" y="444" text-anchor="middle" font-size="10" font-family="system-ui,sans-serif" fill="#475569">global POS</text>
+
+  <rect x="230" y="404" width="150" height="52" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="305" y="436" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#0f172a">UnderRingAgent</text>
+
+  <rect x="400" y="404" width="150" height="52" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="475" y="436" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#0f172a">CustomerService</text>
+
+  <rect x="570" y="404" width="150" height="52" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="645" y="436" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#0f172a">CheckoutSequence</text>
+
+  <rect x="710" y="404" width="150" height="52" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="785" y="436" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#0f172a">POSPresence</text>
+
+  <text x="460" y="478" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">POSAnomaly: once on full timeline · others: per active segment</text>
+
+  <line x1="460" y1="340" x2="135" y2="404" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="340" x2="305" y2="404" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="340" x2="475" y2="404" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="340" x2="645" y2="404" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="340" x2="785" y2="404" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <line x1="135" y1="456" x2="460" y2="600" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="305" y1="456" x2="460" y2="600" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="475" y1="456" x2="460" y2="600" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="645" y1="456" x2="460" y2="600" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="785" y1="456" x2="460" y2="600" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="280" y="600" width="360" height="44" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="460" y="626" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Hypothesis[]  kind · severity · evidence</text>
+
+  <line x1="460" y1="644" x2="460" y2="672" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="200" y="672" width="520" height="52" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" rx="8"/>
+  <text x="460" y="694" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">_merge_hypotheses  by segment_id</text>
+  <text x="460" y="712" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#475569">blend severity · summary · recommended_actions</text>
+
+  <line x1="460" y1="724" x2="460" y2="752" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="300" y="752" width="320" height="40" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" rx="8"/>
+  <text x="460" y="776" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">IncidentReport[]</text>
+
+  <line x1="460" y1="792" x2="460" y2="820" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="40" y="820" width="840" height="120" fill="#faf5ff" stroke="#9333ea" stroke-width="1.5" rx="8"/>
+  <text x="460" y="844" text-anchor="middle" font-size="13" font-weight="bold" font-family="system-ui,sans-serif" fill="#0f172a">Downstream</text>
+
+  <rect x="80" y="856" width="170" height="68" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="165" y="890" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Streamlit UI</text>
+
+  <rect x="280" y="856" width="170" height="68" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="365" y="890" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Slack / Discord</text>
+
+  <rect x="480" y="856" width="170" height="68" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="565" y="890" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Copilot chat</text>
+
+  <rect x="680" y="856" width="170" height="68" fill="#ffffff" stroke="#334155" stroke-width="1.5" rx="8"/>
+  <text x="765" y="890" text-anchor="middle" font-size="12" font-family="system-ui,sans-serif" fill="#0f172a">Optional LLM digest</text>
+
+  <line x1="460" y1="792" x2="165" y2="856" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="792" x2="365" y2="856" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="792" x2="565" y2="856" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <line x1="460" y1="792" x2="765" y2="856" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" fill="none" marker-end="url(#arrD)"/>
+
+  <text x="460" y="1160" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#64748b">docs/ARCHITECTURE.md · workflow/run_workflow.py</text>
+</svg>

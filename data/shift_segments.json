@@ -10,8 +10,8 @@
       "end_utc": "2025-03-28T14:02:25Z",
       "register_id": "R1",
       "employee_id": "EMP01",
-      "video_path": "media/scenarios/under_ring.mp4",
-      "audio_path": "media/scenarios/under_ring.wav",
+      "video_path": "media/scenarios/employee not ringing.mp4",
+      "audio_path": "media/scenarios/employee not ringing.wav",
       "mock_cv": {
         "customer_at_counter": true,
         "approx_headcount": 2,
@@ -41,8 +41,8 @@
       "end_utc": "2025-03-28T14:04:30Z",
       "register_id": "R1",
       "employee_id": "EMP01",
-      "video_path": "media/scenarios/poor_greeting.mp4",
-      "audio_path": "media/scenarios/poor_greeting.wav",
+      "video_path": "media/scenarios/employee not greeting.mp4",
+      "audio_path": "media/scenarios/employee not greeting.wav",
       "mock_cv": {
         "customer_at_counter": true,
         "approx_headcount": 1,
@@ -107,8 +107,8 @@
       "end_utc": "2025-03-28T14:15:45Z",
       "register_id": "R1",
       "employee_id": "EMP01",
-      "video_path": "media/scenarios/aisle_phone.mp4",
-      "audio_path": "media/scenarios/aisle_phone.wav",
+      "video_path": "media/scenarios/no employee for 5mins.mp4",
+      "audio_path": "media/scenarios/no employee for 5mins.wav",
       "mock_cv": {
         "customer_at_counter": false,
         "items_passed_scanner_visible": false,

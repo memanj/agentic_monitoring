@@ -6,10 +6,13 @@ Run from repo root:
   python3 -m venv .venv && source .venv/bin/activate
   python3 -m pip install -r requirements-demo.txt
   python3 -m streamlit run ui/app.py
+
+Optional copilot (Copilot chat tab): OPENAI_API_KEY for Whisper STT, chat, and TTS (env or secrets).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -25,9 +28,17 @@ import pandas as pd
 import streamlit as st
 
 from workflow import discord_notifier
+from workflow.copilot_chat import (
+    copilot_chat_completion,
+    pack_workflow_context,
+    text_to_speech_mp3,
+    transcribe_wav_bytes,
+)
 from workflow import slack_notifier
 from workflow.policy import PolicyConfig
 from workflow.run_workflow import LiquorStoreAgentWorkflow
+
+_HAS_STREAMLIT_AUDIO_INPUT = hasattr(st, "audio_input")
 
 st.set_page_config(
     page_title="Liquor Ops Copilot (demo)",
@@ -123,6 +134,61 @@ def _ensure_session() -> None:
         st.session_state["discord_webhook_url"] = ""
     if "discord_notify_result" not in st.session_state:
         st.session_state["discord_notify_result"] = None
+    if "chat_messages" not in st.session_state:
+        st.session_state["chat_messages"] = []
+    if "copilot_mic_hash" not in st.session_state:
+        st.session_state["copilot_mic_hash"] = None
+    if "copilot_last_mp3" not in st.session_state:
+        st.session_state["copilot_last_mp3"] = None
+
+
+def _openai_key_resolve() -> str:
+    w = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    if w:
+        return w
+    try:
+        sec = st.secrets.get("OPENAI_API_KEY", None)
+        if sec:
+            return str(sec).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def _workflow_context_for_copilot() -> str:
+    state = st.session_state.get("wf_state")
+    if state is None:
+        return (
+            "The fusion workflow has NOT been run in this Streamlit session yet. "
+            "Tell the user they can run it from the Live run tab. Do not invent incidents."
+        )
+    note = (
+        f"Policy snapshot: away≤{state.policy.max_away_minutes_per_period}m per "
+        f"{state.policy.away_period_hours}h · greeting {'on' if state.policy.enforce_greeting else 'off'} · "
+        f"sequence {'on' if state.policy.enforce_checkout_sequence else 'off'}"
+    )
+    return pack_workflow_context(state.incidents, run_note=note)
+
+
+def _chat_append_user_and_reply(user_text: str, api_key: str) -> None:
+    user_text = (user_text or "").strip()
+    if not user_text:
+        return
+    msgs: list[dict[str, str]] = st.session_state["chat_messages"]
+    msgs.append({"role": "user", "content": user_text})
+    hist = [{"role": m["role"], "content": m["content"]} for m in msgs]
+    ctx = _workflow_context_for_copilot()
+    reply = copilot_chat_completion(hist, workflow_context=ctx, api_key=api_key)
+    msgs.append({"role": "assistant", "content": reply})
+    st.session_state["copilot_last_mp3"] = None
+    if st.session_state.get("chat_tts", True):
+        try:
+            voice = str(st.session_state.get("copilot_voice", "alloy"))
+            st.session_state["copilot_last_mp3"] = text_to_speech_mp3(
+                reply, api_key=api_key, voice=voice
+            )
+        except Exception:
+            pass
 
 
 def _slack_webhook_resolve() -> str:
@@ -335,6 +401,26 @@ def _media_block(video_rel: str, audio_rel: str) -> None:
             st.warning(f"Missing: `{apath}`")
 
 
+def _list_mp4_under_data(data_dir: Path) -> list[Path]:
+    """All MP4s under data/ (recursive), de-duplicated by resolved path."""
+    if not data_dir.is_dir():
+        return []
+    uniq: dict[str, Path] = {}
+    for p in data_dir.rglob("*"):
+        if not p.is_file() or p.suffix.lower() != ".mp4":
+            continue
+        uniq[str(p.resolve())] = p
+    return sorted(uniq.values(), key=lambda x: x.as_posix().lower())
+
+
+def _fmt_media_size(nbytes: int) -> str:
+    if nbytes >= 1024 * 1024:
+        return f"{nbytes / (1024 * 1024):.1f} MB"
+    if nbytes >= 1024:
+        return f"{nbytes / 1024:.0f} KB"
+    return f"{nbytes} B"
+
+
 def main() -> None:
     _ensure_session()
     _init_policy_session()
@@ -444,8 +530,16 @@ def main() -> None:
             st.session_state["discord_notify_result"] = None
             st.rerun()
 
-    tab_live, tab_media, tab_policy, tab_arch, tab_pos, tab_inc = st.tabs(
-        ["Live run", "Use cases & media", "Policy JSON", "Architecture", "POS log", "Incidents"]
+    tab_live, tab_chat, tab_media, tab_policy, tab_arch, tab_pos, tab_inc = st.tabs(
+        [
+            "Live run",
+            "Copilot chat",
+            "Use cases & media",
+            "Policy JSON",
+            "Architecture",
+            "POS log",
+            "Incidents",
+        ]
     )
 
     with tab_live:
@@ -477,6 +571,72 @@ def main() -> None:
         st.markdown("### Incident preview")
         _render_incidents("Live run tab")
 
+    with tab_chat:
+        st.subheader("Voice + text copilot")
+        st.caption(
+            "Microphone → Whisper transcription → model reply → optional spoken TTS. "
+            "Uses **OPENAI_API_KEY** from the environment or `.streamlit/secrets.toml`."
+        )
+        key_chat = _openai_key_resolve()
+        if not key_chat:
+            st.info("Add `OPENAI_API_KEY` to run voice and text chat (same key as optional Slack LLM digest).")
+
+        ctts1, ctts2, ctts3 = st.columns([1, 1, 1])
+        with ctts1:
+            st.checkbox("Read replies aloud (TTS)", value=True, key="chat_tts")
+        with ctts2:
+            st.selectbox(
+                "TTS voice",
+                options=["alloy", "echo", "fable", "onyx", "nova", "shimmer"],
+                key="copilot_voice",
+            )
+        with ctts3:
+            if st.button("Clear chat"):
+                st.session_state["chat_messages"] = []
+                st.session_state["copilot_last_mp3"] = None
+                st.session_state["copilot_mic_hash"] = None
+                st.rerun()
+
+        if _HAS_STREAMLIT_AUDIO_INPUT:
+            mic = st.audio_input("Record a question", key="copilot_mic")
+            if mic is not None:
+                raw = mic.getvalue()
+                if raw:
+                    h = hashlib.sha256(raw).hexdigest()
+                    if st.session_state.get("copilot_mic_hash") != h:
+                        st.session_state["copilot_mic_hash"] = h
+                        if not key_chat:
+                            st.warning("OPENAI_API_KEY is required for voice input.")
+                        else:
+                            try:
+                                fname = getattr(mic, "name", None) or "speech.webm"
+                                heard = transcribe_wav_bytes(
+                                    raw, api_key=key_chat, filename=str(fname)
+                                )
+                                _chat_append_user_and_reply(heard, key_chat)
+                            except Exception as ex:
+                                st.error(f"Voice input failed: {ex}")
+        else:
+            st.warning(
+                "Microphone widget unavailable. Upgrade: `pip install -U 'streamlit>=1.33'` "
+                "and use a modern browser over **HTTPS** or **localhost** (mic access)."
+            )
+
+        if prompt := st.chat_input("Ask about incidents, policy, or the demo…"):
+            if not key_chat:
+                st.warning("OPENAI_API_KEY is required for chat.")
+            else:
+                _chat_append_user_and_reply(prompt, key_chat)
+
+        for msg in st.session_state["chat_messages"]:
+            with st.chat_message(msg["role"]):
+                st.markdown(msg["content"])
+
+        mp3_last = st.session_state.get("copilot_last_mp3")
+        if mp3_last and st.session_state.get("chat_tts", True) and key_chat:
+            st.caption("Spoken reply")
+            st.audio(mp3_last, format="audio/mpeg")
+
     with tab_media:
         st.subheader("Four scripted use cases + multimodal clips")
         with st.expander("Pull real video + audio for this tab (recommended for live demo)", expanded=False):
@@ -498,6 +658,25 @@ def main() -> None:
             "3. **SEG-003** — void / mis-ring · "
             "4. **SEG-004** — too long away from POS + personal call cues."
         )
+        st.divider()
+        st.subheader("MP4 files in `data/`")
+        st.caption(
+            "The **scenario expanders** below read `video_path` / `audio_path` from `shift_segments.json` "
+            "(paths are **relative to the project root**, e.g. `media/scenarios/foo.mp4`). "
+            "Dropping files only into `data/` does not attach them to a segment until you add or edit JSON entries. "
+            "Everything under `data/**/*.mp4` is listed here for preview."
+        )
+        data_mp4s = _list_mp4_under_data(data_dir)
+        if not data_mp4s:
+            st.info("No `.mp4` files found under `data/` (including subfolders).")
+        else:
+            for vp in data_mp4s:
+                rel = vp.relative_to(ROOT)
+                with st.expander(
+                    f"`{rel.as_posix()}` · {_fmt_media_size(vp.stat().st_size)}", expanded=False
+                ):
+                    st.video(str(vp))
+        st.divider()
         for row in raw_seg.get("segments", []):
             sid = row.get("segment_id", "?")
             title = row.get("use_case_title", "")
