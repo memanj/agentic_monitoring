@@ -1,0 +1,131 @@
+{
+  "store_id": "LIQ-DEMO-01",
+  "shift_date": "2025-03-28",
+  "segments": [
+    {
+      "segment_id": "SEG-001",
+      "use_case": "under_ring",
+      "use_case_title": "Items not rung (sweethearting / skip scan)",
+      "start_utc": "2025-03-28T14:01:50Z",
+      "end_utc": "2025-03-28T14:02:25Z",
+      "register_id": "R1",
+      "employee_id": "EMP01",
+      "video_path": "media/scenarios/under_ring.mp4",
+      "audio_path": "media/scenarios/under_ring.wav",
+      "mock_cv": {
+        "customer_at_counter": true,
+        "approx_headcount": 2,
+        "items_passed_scanner_visible": false,
+        "hand_to_bag_without_scan_motion": true,
+        "checkout_steps_observed": [
+          "acknowledge_customer",
+          "offer_bag",
+          "take_payment"
+        ]
+      },
+      "mock_asr": {
+        "transcript_excerpt": "Customer: Can I get the handle up top? Employee: Yep. [no scan beeps] Customer: Thanks.",
+        "customer_utterance_count": 2,
+        "employee_greeting": false,
+        "employee_thanks_or_close": false,
+        "rudeness_keywords_hit": [],
+        "employee_silence_after_question_sec": 6.5,
+        "personal_call_detected": false
+      }
+    },
+    {
+      "segment_id": "SEG-002",
+      "use_case": "poor_service",
+      "use_case_title": "No real greeting + rude tone",
+      "start_utc": "2025-03-28T14:03:40Z",
+      "end_utc": "2025-03-28T14:04:30Z",
+      "register_id": "R1",
+      "employee_id": "EMP01",
+      "video_path": "media/scenarios/poor_greeting.mp4",
+      "audio_path": "media/scenarios/poor_greeting.wav",
+      "mock_cv": {
+        "customer_at_counter": true,
+        "approx_headcount": 1,
+        "items_passed_scanner_visible": true,
+        "hand_to_bag_without_scan_motion": false,
+        "checkout_steps_observed": [
+          "acknowledge_customer",
+          "scan_items",
+          "offer_bag",
+          "take_payment",
+          "thank_customer"
+        ],
+        "employee_present_at_pos": true
+      },
+      "mock_asr": {
+        "transcript_excerpt": "Customer: Ringing this up? Employee: Just a sec. [long pause] Whatever, you can go.",
+        "customer_utterance_count": 2,
+        "employee_greeting": false,
+        "employee_thanks_or_close": false,
+        "rudeness_keywords_hit": ["whatever"],
+        "employee_silence_after_question_sec": 9.0,
+        "personal_call_detected": false
+      }
+    },
+    {
+      "segment_id": "SEG-003",
+      "use_case": "pos_void",
+      "use_case_title": "Void / mis-ring pattern (POS + counter)",
+      "start_utc": "2025-03-28T14:09:45Z",
+      "end_utc": "2025-03-28T14:10:30Z",
+      "register_id": "R1",
+      "employee_id": "EMP01",
+      "video_path": "media/scenarios/register_closeup.mp4",
+      "audio_path": "media/scenarios/register_closeup.wav",
+      "mock_cv": {
+        "customer_at_counter": true,
+        "approx_headcount": 1,
+        "items_passed_scanner_visible": true,
+        "hand_to_bag_without_scan_motion": false,
+        "checkout_steps_observed": [
+          "acknowledge_customer",
+          "scan_items",
+          "take_payment"
+        ],
+        "employee_present_at_pos": true
+      },
+      "mock_asr": {
+        "transcript_excerpt": "Employee: That'll be forty-two. Customer: Wait, it should be less. Employee: I voided the wrong line.",
+        "customer_utterance_count": 2,
+        "employee_greeting": false,
+        "employee_thanks_or_close": false,
+        "rudeness_keywords_hit": [],
+        "employee_silence_after_question_sec": 2.0,
+        "personal_call_detected": false
+      }
+    },
+    {
+      "segment_id": "SEG-004",
+      "use_case": "away_and_call",
+      "use_case_title": "Away from POS + personal call",
+      "start_utc": "2025-03-28T14:15:00Z",
+      "end_utc": "2025-03-28T14:15:45Z",
+      "register_id": "R1",
+      "employee_id": "EMP01",
+      "video_path": "media/scenarios/aisle_phone.mp4",
+      "audio_path": "media/scenarios/aisle_phone.wav",
+      "mock_cv": {
+        "customer_at_counter": false,
+        "items_passed_scanner_visible": false,
+        "hand_to_bag_without_scan_motion": false,
+        "away_from_pos_seconds_in_window": 420,
+        "away_tracking_window_seconds": 3600,
+        "employee_present_at_pos": false
+      },
+      "mock_asr": {
+        "transcript_excerpt": "Employee: Yeah yeah, I'm on the floor… pick up the kids at four… text me later ok?",
+        "customer_utterance_count": 0,
+        "employee_greeting": false,
+        "employee_thanks_or_close": false,
+        "rudeness_keywords_hit": [],
+        "employee_silence_after_question_sec": 0,
+        "personal_call_detected": true
+      }
+    }
+  ]
+}

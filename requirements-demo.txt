@@ -1,0 +1,4 @@
+# Hackathon demo UI: pip install -r requirements-demo.txt
+streamlit>=1.28.0
+pandas>=2.0.0
+certifi>=2024.0.0
